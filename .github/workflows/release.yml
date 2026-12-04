@@ -1,0 +1,49 @@
+name: Release
+
+# Creates a GitHub release (tag vX.Y + zip for mod sites) whenever a push to main carries a code
+# version that has no release yet. Pushes without a version bump do nothing.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # tags and history for the release notes
+
+      - name: Build package
+        id: build
+        run: echo "version=$(python3 release/make_release.py)" >> "$GITHUB_OUTPUT"
+
+      - name: Create release if the version is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.build.outputs.version }}
+        run: |
+          TAG="v$VERSION"
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            echo "$TAG already released, nothing to do"
+            exit 0
+          fi
+          PREV=$(git tag --list 'v*' --sort=-v:refname | head -n 1)
+          {
+            echo "Changes since ${PREV:-the start}:"
+            echo
+            git log --format='- %s' ${PREV:+$PREV..}HEAD
+            echo
+            echo "Instructions and code generator: https://exceen.github.io/mhfu_transmog/"
+          } > notes.md
+          gh release create "$TAG" "dist/transmog_v${VERSION//./_}.zip" \
+            --target "$GITHUB_SHA" --title "$TAG" --notes-file notes.md
