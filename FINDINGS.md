@@ -745,12 +745,19 @@ picker used this for a Triangle + Square shortcut; the released code only uses t
 | `0x09ADDB98` | Arrange handler(S, pressed buttons); Circle with a picked-up piece swaps the two 12-byte entries |
 | `0x09AE31B8` | its input function; for Square on a non-empty equipment slot it sets `S + 0x5D = 2` and calls `0x0883062C` at `0x09AE3408` (`s1` = S, `a1` = entry under the cursor) |
 | `0x09AE3470` | in that function: return 0 (no button for the handler) |
+| `0x09AE2828` | grid cursor function(S, &cursor, pressed, mode), called by the input function each frame (Equipment tab: return address `0x09AE33A4`); it calls the EBOOT function `0x08850E40` at `0x09AE2864` with `s3` = pressed buttons, `s5` = S and the input function's buttons saved at `sp + 0x10` |
 
 So the same EBOOT hook with `ra == 0x09AE3410` catches "Square while a piece is picked up": the cave
 does its work, clears `S + 0x5D` and `S + 0x3A` and returns to `0x09AE3470` instead of running the
 compare function. This menu has no "changing equipment" state, so after `0x09A9C3D0` the per-frame
 hook waits until the byte at `*0x09B1E308` is 0 and then calls `0x09A9C580` (`a0 = *0x09B1E310`),
 which is what the Change Equipment menu does in its state 2.
+
+Triangle has no use in this menu (mode 0 of the cursor function only reads L/R), so the picker hooks
+`0x08850E40` and acts on `ra == 0x09AE286C` with the cursor function's caller `0x09AE33A4`, Triangle
+in `s3` and `S + 0x3A = 1`: the target is the box entry of the equipped piece of the picked-up
+piece's slot (save data `+0x4020`, weapon slot 0, armor type `t` slot `t + 1`). The Triangle bit is
+cleared in the saved `s0` so the menu does not see it.
 
 ### Other addresses
 
@@ -771,7 +778,7 @@ a thread is created). Codes sit in parts of stacks that the threads never reach:
 |-------|-------|------|
 | `0x09FE1C00-0x09FE9C00` | `CsePspAtrac3DecodeThrd` (32 KB, uses ~`0x180` at its top) | data only: picker `0x09FE2000-0x09FE280F` (run magic, unused word, file magic, 127 rules × 16 bytes, reload-pending flag), Per-Set cache `0x09FE2C00-0x09FE3007` |
 | `0x09FE9C00-0x09FF1C00` | `CsePspAtrac3DecodeThrd` (32 KB, uses ~`0x1B0` at its top) | Multiplayer armor / weapon / marker at `0x09FF0400-0x09FF09CB` |
-| `0x09FF7C00-0x09FFFC00` | `user_main` (32 KB, deepest use seen `0x09FFDB80`) | code only: picker `0x09FF9100-0x09FF96E3`, Per-Set `0x09FF8880-0x09FF8EA7`; bonus Item Sets `0x09FFA080-0x09FFA59F` |
+| `0x09FF7C00-0x09FFFC00` | `user_main` (32 KB, deepest use seen `0x09FFDB80`) | code only: picker `0x09FF9100-0x09FF97F7`, Per-Set `0x09FF8880-0x09FF8EA7`; bonus Item Sets `0x09FFA080-0x09FFA59F` |
 
 The sound thread stacks are created about one second **after** boot, and creating them wipes
 whatever a cheat wrote there. A hook that already runs at that time (like the per-frame hook) then

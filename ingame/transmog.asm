@@ -1,10 +1,12 @@
-; MHFU (ULJM05500, FUComplete v1.4.0) IN-GAME TRANSMOG PICKER, v3.3
+; MHFU (ULJM05500, FUComplete v1.4.0) IN-GAME TRANSMOG PICKER, v3.4
 ;
 ; Pick looks in the game instead of generating table-patch cheats on the website.
 ;
 ; Use (item box -> Arrange Items -> Equipment):
 ;   pick up the piece whose LOOK you want (Circle), move to the piece that should get that look
 ;   and press Square instead of Circle. Square on the picked-up piece itself resets that piece.
+;   Triangle instead of Square gives the look to the equipped piece of that slot, wherever the
+;   cursor is.
 ; Both pieces must be the same slot (weapons: the same weapon class). An equipped piece changes at
 ; once, others when you equip them.
 ;
@@ -33,6 +35,9 @@
 ;   0x0883062C  equipment compare function -> cave_ui, which acts on one caller:
 ;               ra = 0x09AE3410  Arrange Equipment, Square pressed on a non-empty slot
 ;                                (s1 = menu state, a1 = box entry under the cursor)
+;   0x08850E40  box page function -> cave_tri, which acts on one caller: the grid cursor function
+;               0x09AE2828 (ra = 0x09AE286C), called from Arrange Equipment (its ra = 0x09AE33A4),
+;               Triangle pressed (s3) while a piece is picked up (s5 = menu state)
 
 .psp
 
@@ -63,6 +68,9 @@ FRAME_HOOK      equ 0x08868F5C
 UI_HOOK         equ 0x0883062C
 ARR_CALLER      equ 0x09AE3410          ; return address of the Arrange Equipment "Info" call
 ARR_RETURN      equ 0x09AE3470          ; in that function: "return 0" (no button pressed)
+TRI_HOOK        equ 0x08850E40          ; called by the grid cursor function 0x09AE2828 each frame
+TRI_CALLER      equ 0x09AE286C          ; its return address there
+TRI_ARRANGE     equ 0x09AE33A4          ; return address of 0x09AE2828 in Arrange Equipment
 ; Village overlay, only called while that menu is open (or was a moment ago):
 RELOAD_MODELS   equ 0x09A9C3D0          ; start reloading the hunter's models (a0 = *RELOAD_CTX)
 RELOAD_FINISH   equ 0x09A9C580          ; show them (a0 = *RELOAD_CTX), once *RELOAD_BUSY is 0
@@ -180,6 +188,85 @@ cave_ui:
     addiu   sp, sp, -0x20               ; the 2 replaced instructions
     j       UI_HOOK + 8
     sw      ra, 0x1C(sp)
+
+; ---------------------------------------------------------------------------
+; In place of the first 2 instructions of TRI_HOOK. Arrange Equipment: Triangle while a piece is
+; picked up gives that piece's look to the equipped piece of the same slot.
+cave_tri:
+    lui     t1, 0x09AE
+    ori     t0, t1, TRI_CALLER & 0xFFFF
+    bne     ra, t0, @@orig
+    lw      t0, 0x2C(sp)                ; return address of the cursor function
+    ori     t1, t1, TRI_ARRANGE & 0xFFFF
+    bne     t0, t1, @@orig
+    andi    t0, s3, 0x1000              ; s3 = pressed buttons
+    beq     t0, zero, @@orig
+    lbu     t0, 0x3A(s5)                ; s5 = menu state
+    addiu   t1, zero, 1
+    bne     t0, t1, @@orig              ; no piece picked up
+    lw      t0, 0x10(sp)                ; the caller's buttons (saved s0): hide the Triangle press
+    xori    t0, t0, 0x1000
+    sw      t0, 0x10(sp)
+    addiu   sp, sp, -0x20
+    sw      ra, 0x10(sp)
+    sw      a0, 0x14(sp)
+    sw      a1, 0x18(sp)
+    lui     t9, 0x089C
+    lw      t9, 0x7508(t9)              ; box entry i = t9 + 0x548 + 12 * i
+    lhu     t0, 0x44(s5)                ; box index of the picked-up piece
+    sll     t1, t0, 1
+    addu    t1, t1, t0
+    sll     t1, t1, 2
+    addu    t1, t9, t1
+    addiu   t1, t1, 0x548               ; its entry
+    lbu     t2, 1(t1)                   ; type
+    lhu     t3, 2(t1)                   ; eid
+    sltiu   t4, t2, 5
+    beq     t4, zero, @@slot            ; weapons: slot 0
+    move    t5, zero
+    addiu   t5, t2, 1                   ; armor type t -> slot t + 1
+@@slot:
+    sll     t5, t5, 1
+    addu    t5, t9, t5
+    lhu     t5, 0x44C0(t5)              ; box index of the equipped piece of that slot
+    sltiu   t4, t5, 1000
+    beq     t4, zero, @@error           ; nothing equipped
+    sll     t4, t5, 1
+    addu    t4, t4, t5
+    sll     t4, t4, 2
+    addu    a0, t9, t4
+    addiu   a0, a0, 0x548               ; target = equipped piece
+    lbu     t4, 0(a0)
+    bne     t4, zero, @@call
+    sll     t2, t2, 16
+@@error:                                ; nothing equipped / empty entry: let action reject it
+    move    a0, t1                      ; (target = the picked-up piece, source = slot 7, which
+    lui     t2, 7                       ; does not exist -> error sound, piece stays picked up)
+@@call:
+    or      t2, t2, t3
+    lui     t3, 0x8000
+    jal     action
+    or      a1, t2, t3                  ; look source = picked-up piece
+    andi    t0, v0, 2
+    bne     t0, zero, @@restore         ; not possible: keep the piece picked up
+    andi    t0, v0, 1
+    beq     t0, zero, @@restore         ; no look changed
+    sb      zero, 0x3A(s5)              ; put the piece down
+    lui     a0, 0x09B2
+    jal     RELOAD_MODELS
+    lw      a0, -0x1CF0(a0)             ; *RELOAD_CTX
+    addiu   t1, zero, 1
+    lui     t0, DATA >> 16
+    sw      t1, (DATA & 0xFFFF) + PENDING(t0)   ; cave_frame finishes the reload
+@@restore:
+    lw      ra, 0x10(sp)
+    lw      a0, 0x14(sp)
+    lw      a1, 0x18(sp)
+    addiu   sp, sp, 0x20
+@@orig:
+    addiu   sp, sp, -0x10               ; the 2 replaced instructions
+    j       TRI_HOOK + 8
+    sw      ra, 0xC(sp)
 
 ; ---------------------------------------------------------------------------
 ; a0 = target box entry (+1 type, +2 eid), a1 = look source (0x80000000 | key).
@@ -498,4 +585,5 @@ cave_end:
 .create "bin/transmog_hooks.bin", 0
 .word 0x0C000000 | ((cave_frame >> 2) & 0x03FFFFFF)     ; at FRAME_HOOK (jal, delay slot kept)
 .word 0x08000000 | ((cave_ui >> 2) & 0x03FFFFFF), 0     ; at UI_HOOK, +4
+.word 0x08000000 | ((cave_tri >> 2) & 0x03FFFFFF), 0    ; at TRI_HOOK, +4
 .close

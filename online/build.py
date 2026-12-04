@@ -22,7 +22,7 @@ CHEATS = [
     {
         "id": "armor",
         "title": "Multiplayer Armor Transmog",
-        "version": "3.3",
+        "version": "3.4",
         "src": "armor.asm",
         "bin": "armor.bin",
         "hooks_bin": "armor_hooks.bin",
@@ -33,7 +33,7 @@ CHEATS = [
     {
         "id": "weapon",
         "title": "Multiplayer Weapon Transmog",
-        "version": "3.3",
+        "version": "3.4",
         "src": "weapon.asm",
         "bin": "weapon.bin",
         "hooks_bin": "weapon_hooks.bin",
@@ -57,7 +57,7 @@ CLEAN = {
 MARKER = {
     "id": "marker",
     "title": "Multiplayer Marker",
-    "version": "3.3",
+    "version": "3.4",
     "src": "marker.asm",
     "bin": "marker.bin",
     "hooks_bin": "marker_hooks.bin",

@@ -1,8 +1,8 @@
-# In-Game Transmog Picker (v3.3)
+# In-Game Transmog Picker (v3.4)
 
 One cheat code, installed once; looks are then picked in the game. For MHFU (ULJM05500) with
 FUComplete v1.4.0. Get the code from the website's *In-Game Picker* tab or from
-[`transmog_codes.txt`](transmog_codes.txt) (PPSSPP: one cheat, real PSP: 14 parts, enable all of them).
+[`transmog_codes.txt`](transmog_codes.txt) (PPSSPP: one cheat, real PSP: 16 parts, enable all of them).
 
 ## Use
 
@@ -11,6 +11,8 @@ Item box → Arrange Items → Equipment:
 1. Pick up the piece whose look you want (**Circle**).
 2. Move to the piece that should get that look and press **Square** instead of Circle
    ("confirm" sound). If that piece is equipped, your hunter changes at once.
+   Or press **Triangle** (anywhere in the grid) to give the look straight to the piece you have
+   equipped in that slot.
 3. To undo: pick up the piece and press **Square** on it ("cancel" sound).
 
 Both pieces must be the same slot, weapons the same weapon class; otherwise you hear the error

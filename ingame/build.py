@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 BIN = HERE / "bin"
 OUTPUT = HERE / "transmog_codes.txt"
 JSON_OUTPUT = HERE.parent / "ingame_codes.json"
-VERSION = "3.3"
+VERSION = "3.4"
 PSP_MAX_LINES = 30  # real PSP CWCheat: max lines per cheat, title line included
 CWCHEAT_BASE = 0x08800000
 
@@ -32,7 +32,7 @@ PICKER = {
     "code_end": 0x09FF9800,  # keep the code below this (main thread stack, see transmog.asm)
     "data": 0x09FE2000,      # run-time data, not written by the cheat (sound thread stack)
     "data_end": 0x09FE2C00,  # the Per-Set data starts here
-    "hook_addrs": [0x08868F5C, 0x0883062C, 0x08830630],
+    "hook_addrs": [0x08868F5C, 0x0883062C, 0x08830630, 0x08850E40, 0x08850E44],
 }
 NRULES = 127  # keep equal to NRULES in transmog.asm
 
@@ -124,6 +124,7 @@ def main():
         f"{picker['title']} + {sets['title']} (MHFU ULJM05500, FUComplete v1.4.0)\n"
         "Picker: item box -> Arrange Items -> Equipment: pick up the piece whose look you want (Circle),\n"
         "move to the piece that should get it and press Square. Square on the picked-up piece resets it.\n"
+        "Triangle instead of Square gives the look to the equipped piece of that slot.\n"
         "Per-Set (optional, needs the picker): every equipment set remembers the looks its pieces had\n"
         "when it was registered and puts them back when you equip it. See ingame/README.md.\n\n"
         "## PPSSPP\n\n"

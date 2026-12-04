@@ -671,7 +671,8 @@
                     '<div class="howto-title">Pick your looks</div>' +
                     '<p>Item box &rarr; <b>Arrange Items</b> &rarr; <b>Equipment</b>. Pick up the piece whose look you want with <b>Circle</b>, ' +
                     'move to the piece that should get that look and press <b>Square</b> instead of Circle. ' +
-                    'If that piece is equipped, your hunter changes at once.</p>' +
+                    'If that piece is equipped, your hunter changes at once. ' +
+                    'Or press <b>Triangle</b> to give the look straight to the piece you have equipped.</p>' +
                     '<img class="example-gif" src="transmog.gif" width="480" height="272" alt="Transmog in action: equipment changing its look in-game">' +
                 '</div></div>' +
                 '<div class="howto-step"><span class="step-num">4</span><div>' +
@@ -1206,6 +1207,7 @@
                     '<div class="howto-title">Give it to another piece</div>' +
                     '<p>Move to the piece that should get that look and press <b>Square</b> instead of Circle. ' +
                     'You hear a confirm sound. If that piece is equipped, your hunter changes at once; otherwise when you equip it.</p>' +
+                    '<p>Shortcut: press <b>Triangle</b> instead (anywhere in the grid) to give the look straight to the piece you have equipped in that slot.</p>' +
                 '</div></div>' +
                 '<div class="howto-step"><span class="step-num">4</span><div>' +
                     '<div class="howto-title">Undo</div>' +

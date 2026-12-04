@@ -2,8 +2,8 @@
   "game": "ULJM05500",
   "cheats": {
     "armor": {
-      "title": "Multiplayer Armor Transmog v3.3",
-      "version": "3.3",
+      "title": "Multiplayer Armor Transmog v3.4",
+      "version": "3.4",
       "cave": [
         "0x09FF0400",
         "0x09FF05CF"
@@ -163,8 +163,8 @@
       ]
     },
     "weapon": {
-      "title": "Multiplayer Weapon Transmog v3.3",
-      "version": "3.3",
+      "title": "Multiplayer Weapon Transmog v3.4",
+      "version": "3.4",
       "cave": [
         "0x09FF0600",
         "0x09FF072B"
